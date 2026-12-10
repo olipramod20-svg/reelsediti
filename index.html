@@ -61,5 +61,20 @@ $('undoBtn').onclick=()=>{const h=history.pop();if(!h){status('chatStatus','Noth
 $('playBtn').onclick=()=>{if(!previewVideo.hidden){if(previewVideo.paused)previewVideo.play();else previewVideo.pause()}else status('chatStatus','Add a video clip to preview it here.')};
 $('muteBadge').onclick=()=>{previewVideo.muted=true;status('chatStatus','This project preview stays muted for Facebook audio publishing.')};
 $('exportBtn').onclick=()=>status('chatStatus','Silent MP4 export is planned for a later build stage.');
-$('chatToggle').onclick=()=>document.body.classList.toggle('showchat');
+$('chatToggle').onclick=()=>$('layout').classList.toggle('showchat');
+const STORE_KEY='reelsediti.studio.v1';
+function saveDraft(){try{const data={prompt:$('mainPrompt').value,hook:$('hookText').textContent,preview:$('previewCap').textContent,size:$('captionSize').value,scenes:Array.from(document.querySelectorAll('#scenes .scene')).map(s=>({title:s.querySelector('h4')?.textContent||'',description:s.querySelector('p')?.textContent||''}))};localStorage.setItem(STORE_KEY,JSON.stringify(data))}catch(e){status('mediaStatus','This browser could not save the draft locally.')}}
+function restoreDraft(){try{const d=JSON.parse(localStorage.getItem(STORE_KEY)||'null');if(!d)return;if(d.prompt)$('mainPrompt').value=d.prompt;if(d.hook)$('hookText').textContent=d.hook;if(d.preview)$('previewCap').textContent=d.preview;if(d.size){$('captionSize').value=d.size;$('previewCap').style.fontSize=d.size+'px'}const cards=document.querySelectorAll('#scenes .scene');(d.scenes||[]).forEach((x,i)=>{if(cards[i]){if(x.title)cards[i].querySelector('h4').textContent=x.title;if(x.description)cards[i].querySelector('p').textContent=x.description}})}catch(e){localStorage.removeItem(STORE_KEY)}}
+restoreDraft();
+['mainPrompt','chatInput','captionSize'].forEach(id=>$(id).addEventListener('input',saveDraft));
+['previewCap','hookText','suggestText'].forEach(id=>$(id).addEventListener('input',saveDraft));
+document.querySelectorAll('#scenes [contenteditable="true"]').forEach(el=>el.addEventListener('input',saveDraft));
+window.addEventListener('beforeunload',saveDraft);
+const refDrop=document.querySelector('.drop');
+refDrop.addEventListener('dragover',e=>{e.preventDefault();refDrop.style.borderColor='var(--purple)'});
+refDrop.addEventListener('dragleave',()=>refDrop.style.borderColor='');
+refDrop.addEventListener('drop',e=>{e.preventDefault();refDrop.style.borderColor='';const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('video/')){$('refStatus').textContent='Reference added: '+f.name+'. Scene analysis starts in the next build part.';$('refUrl').value='Local reference video'}else status('refStatus','Drop a video file to use it as the reference.')});
+document.querySelectorAll('.clip.caption').forEach(el=>el.addEventListener('click',()=>{saveHistory();$('previewCap').textContent=el.textContent;document.querySelectorAll('.clip.caption').forEach(c=>c.style.outline='');el.style.outline='1px solid var(--cyan)'}));
+document.querySelector('.pill').textContent='Autosave on this device';
 </script></body></html>
+
