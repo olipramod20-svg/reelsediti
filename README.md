@@ -5,10 +5,13 @@ Reelsediti is a local-first vertical video editor prototype. It analyzes uploade
 ## Open it in Chrome
 
 1. Install Node.js 18 or newer.
-2. Open a terminal in this folder and run `npm start`.
-3. Open `http://localhost:4173` in Chrome.
+2. Download and extract the repository, or open its folder if already cloned.
+3. Double-click `Open-Reelsediti.cmd` to start the local server and open the editor.
+4. Keep the minimized server window open while editing.
 
-The local server binds to `127.0.0.1`; it is not a public website. The GitHub repository stays private.
+To stop the local server, close its minimized window. You can also run `npm start` in a terminal and open `http://127.0.0.1:4173`. If Chrome says the site cannot be reached, start the server first; do not open `index.html` directly.
+
+The Node server listens only on this computer. A static host can display the editor, but server-side GPT and stock API features need a Node host and securely configured API keys.
 
 ## Optional service keys
 
@@ -34,4 +37,3 @@ Without stock keys, each scene still has links to search Pexels and Pixabay manu
 The first edit places imported video and photo files into the reference scenes in file order. You can select or drag media to another scene, edit captions and timings, and adjust caption style, effects, emojis, and stickers. The canvas export contains no audio track so you can add music on Facebook. Chrome exports MP4 when its recorder supports it; otherwise it offers WebM and identifies that format before download.
 
 Projects and imported media are saved in this browser's local IndexedDB storage. They are not synced to GitHub.
-
