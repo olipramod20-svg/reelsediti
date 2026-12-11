@@ -44,7 +44,20 @@ module.exports = async function editAssistant(req, res) {
       })
     });
     const payload = await upstream.json();
-    if (!upstream.ok) return res.status(upstream.status === 429 ? 429 : 502).json({ error: upstream.status === 429 ? 'AI rate limit reached. Try again shortly.' : 'GPT could not complete this request.' });
+    if (!upstream.ok) {
+      const providerError = payload.error || {};
+      const code = String(providerError.code || providerError.type || '').toLowerCase();
+      const detail = String(providerError.message || '');
+      const quotaReached = code.includes('quota') || code.includes('billing_hard_limit') || /quota|billing hard limit/i.test(detail);
+      if (upstream.status === 429 && quotaReached) {
+        return res.status(429).json({ error: 'The OpenAI API project has reached its available quota. The account owner needs to review API usage and limits.' });
+      }
+      if (upstream.status === 429) return res.status(429).json({ error: 'OpenAI is rate-limiting requests right now. Wait a little, then try again.' });
+      if (upstream.status === 401 || upstream.status === 403) {
+        return res.status(503).json({ error: 'OpenAI rejected the server key. Check that OPENAI_API_KEY is valid and active in Vercel Production, then redeploy.' });
+      }
+      return res.status(502).json({ error: 'GPT could not complete this request.' });
+    }
     const outputText = payload.output_text || (payload.output || []).flatMap(item => item.content || []).find(item => item.type === 'output_text')?.text;
     if (!outputText) return res.status(502).json({ error: 'GPT returned no suggestions.' });
     const result = JSON.parse(outputText);
